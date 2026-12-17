@@ -47,56 +47,113 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('new wallet requires a selection and remembers it on back', (
+  Future<void> selectAccount(WidgetTester tester, String account) async {
+    await tapText(tester, 'Preview a new wallet');
+    await tapText(tester, account);
+    await tapText(tester, 'Continue');
+  }
+
+  FilledButton continueButton(WidgetTester tester) => tester
+      .widget<FilledButton>(find.widgetWithText(FilledButton, 'Continue'));
+
+  testWidgets('requires a choice and retains adult path answers on Back', (
     tester,
   ) async {
     await start(tester);
     await tapText(tester, 'Preview a new wallet');
-    expect(find.text('Choose an account type'), findsOneWidget);
+    expect(continueButton(tester).onPressed, isNull);
     for (final account in ['Individual', 'Trust', 'Minor', 'Joint']) {
       expect(find.text(account), findsOneWidget);
     }
-    FilledButton continueButton() => tester.widget<FilledButton>(
-      find.widgetWithText(FilledButton, 'Continue'),
-    );
-    expect(continueButton().onPressed, isNull);
 
     await tapText(tester, 'Individual');
-    expect(continueButton().onPressed, isNotNull);
+    await tapText(tester, 'Continue');
+    expect(find.text('Age verification'), findsOneWidget);
+    expect(continueButton(tester).onPressed, isNull);
+    await tapText(tester, '18 or older');
+    await tapText(tester, 'Continue');
+    expect(find.text('Citizenship'), findsOneWidget);
+    expect(continueButton(tester).onPressed, isNull);
+    await tapText(tester, 'Not a U.S. citizen');
     await tapText(tester, 'Continue');
     expect(find.text('Individual account preview'), findsOneWidget);
+    expect(
+      find.text('Example citizenship: Not a U.S. citizen'),
+      findsOneWidget,
+    );
+    expect(find.text('Trust type'), findsNothing);
     expect(find.byType(EditableText), findsNothing);
 
     await tester.pageBack();
     await tester.pumpAndSettle();
-    expect(continueButton().onPressed, isNotNull);
+    expect(continueButton(tester).onPressed, isNotNull);
     await tapText(tester, 'Continue');
-    expect(find.text('Individual account preview'), findsOneWidget);
+    expect(
+      find.text('Example citizenship: Not a U.S. citizen'),
+      findsOneWidget,
+    );
     await tapText(tester, 'Open demo portfolio');
     expect(find.byType(PortfolioView), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
-  for (final account in ['Trust', 'Minor', 'Joint']) {
-    testWidgets('$account shows an explicit non-setup preview', (tester) async {
+  for (final age in ['Under 18', 'Prefer not to answer']) {
+    testWidgets('$age cannot advance through the adult preview', (
+      tester,
+    ) async {
       await start(tester);
-      await tapText(tester, 'Preview a new wallet');
-      await tapText(tester, account);
+      await selectAccount(tester, 'Joint');
+      await tapText(tester, age);
       await tapText(tester, 'Continue');
-      expect(find.text('$account account preview'), findsOneWidget);
-      expect(
-        find.textContaining('account setup is not available'),
-        findsOneWidget,
-      );
+      expect(find.text('Age preview stops here'), findsOneWidget);
+      expect(find.text('Citizenship'), findsNothing);
       expect(find.byType(EditableText), findsNothing);
-      await tapText(tester, 'Choose another account type');
-      expect(find.text('Choose an account type'), findsOneWidget);
-      await tester.pageBack();
-      await tester.pumpAndSettle();
-      expect(find.text('Welcome to BlockTransfer'), findsOneWidget);
-      expect(tester.takeException(), isNull);
+      await tapText(tester, 'Change age example');
+      expect(find.text('Age verification'), findsOneWidget);
+      expect(continueButton(tester).onPressed, isNotNull);
     });
   }
+
+  testWidgets('trust has its own required choice and retains it on Back', (
+    tester,
+  ) async {
+    await start(tester);
+    final semantics = tester.ensureSemantics();
+    await selectAccount(tester, 'Trust');
+    expect(find.bySemanticsLabel('Under 18'), findsOneWidget);
+    await tapText(tester, '18 or older');
+    await tapText(tester, 'Continue');
+    await tapText(tester, 'Prefer not to answer');
+    await tapText(tester, 'Continue');
+    expect(find.text('Trust type'), findsOneWidget);
+    expect(continueButton(tester).onPressed, isNull);
+    expect(find.bySemanticsLabel('Revocable trust'), findsOneWidget);
+    semantics.dispose();
+    await tapText(tester, 'Revocable trust');
+    await tapText(tester, 'Continue');
+    expect(find.text('Trust account preview'), findsOneWidget);
+    expect(find.text('Example trust: Revocable trust'), findsOneWidget);
+    expect(find.byType(EditableText), findsNothing);
+    await tapText(tester, 'Back one step');
+    expect(continueButton(tester).onPressed, isNotNull);
+    await tapText(tester, 'Continue');
+    expect(find.text('Example trust: Revocable trust'), findsOneWidget);
+  });
+
+  testWidgets('Minor remains a preview without an age or ID request', (
+    tester,
+  ) async {
+    await start(tester);
+    await selectAccount(tester, 'Minor');
+    expect(find.text('Minor account preview'), findsOneWidget);
+    expect(find.text('Age verification'), findsNothing);
+    expect(find.byType(EditableText), findsNothing);
+    await tapText(tester, 'Back one step');
+    expect(find.text('Choose an account type'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('Welcome to BlockTransfer'), findsOneWidget);
+  });
 
   testWidgets(
     'existing wallet cannot prompt for credentials or recovery words',
@@ -113,16 +170,19 @@ void main() {
     },
   );
 
-  testWidgets('account selection remains reachable on a compact phone', (
+  testWidgets('joint path fits a compact phone without asking for real data', (
     tester,
   ) async {
     await start(tester);
     tester.view.physicalSize = const Size(320, 560);
     await tester.pumpAndSettle();
-    await tapText(tester, 'Preview a new wallet');
-    await tapText(tester, 'Joint');
+    await selectAccount(tester, 'Joint');
+    await tapText(tester, '18 or older');
+    await tapText(tester, 'Continue');
+    await tapText(tester, 'U.S. citizen');
     await tapText(tester, 'Continue');
     expect(find.text('Joint account preview'), findsOneWidget);
+    expect(find.byType(EditableText), findsNothing);
     expect(tester.takeException(), isNull);
   });
 }
