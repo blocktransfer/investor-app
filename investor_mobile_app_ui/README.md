@@ -1,16 +1,17 @@
-# investor_mobile_app_ui
+# BlockTransfer Investor App demo
 
-BlockTransfer UI
+This Flutter prototype is an offline preview, not an investment or account
+service. It uses synthetic market figures and holdings. Do not enter real
+identity, account, or recovery data. The demo does not create or import
+accounts, submit trades, or make Stellar network requests.
 
-## Getting Started
+Use Flutter 3.50.3 (Dart 3.14.3), the version pinned in CI:
 
-This project is a starting point for a Flutter application.
+    flutter pub get --enforce-lockfile
+    flutter test --no-pub
+    flutter build web --no-pub --no-web-resources-cdn
 
-A few resources to get you started if this is your first Flutter project:
-
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Run the preview locally with `flutter run -d chrome`. Widget tests exercise
+onboarding, portfolio navigation, and the fixture asset from the app entry
+point. The existing native Android and iOS project files are not validated by
+this workflow.

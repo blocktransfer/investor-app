@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import '../../demo/market_data.dart';
 import 'package:investor_mobile_app_ui/views/wallet/discover.dart';
 import 'package:investor_mobile_app_ui/views/wallet/notification.dart';
 import 'package:investor_mobile_app_ui/views/wallet/portfolio.dart';
@@ -7,10 +8,16 @@ import 'package:investor_mobile_app_ui/views/wallet/profile.dart';
 import 'package:investor_mobile_app_ui/views/wallet/trade.dart';
 
 class BlockTransferParentView extends StatefulWidget {
-  const BlockTransferParentView({Key? key}) : super(key: key);
+  const BlockTransferParentView({
+    super.key,
+    this.market = const DemoMarketData(),
+  });
+
+  final MarketDataSnapshot market;
 
   @override
-  State<BlockTransferParentView> createState() => _BlockTransferParentViewState();
+  State<BlockTransferParentView> createState() =>
+      _BlockTransferParentViewState();
 }
 
 class _BlockTransferParentViewState extends State<BlockTransferParentView> {
@@ -18,8 +25,9 @@ class _BlockTransferParentViewState extends State<BlockTransferParentView> {
   final pageController = PageController(initialPage: 0, keepPage: true);
 
   @override
-  void initState() {
-    super.initState();
+  void dispose() {
+    pageController.dispose();
+    super.dispose();
   }
 
   void pageChanged(int index) {
@@ -31,7 +39,11 @@ class _BlockTransferParentViewState extends State<BlockTransferParentView> {
   void bottomTapped(int index) {
     setState(() {
       bottomSelectedIndex = index;
-      pageController.animateToPage(index, duration: Duration(milliseconds: 300), curve: Curves.easeInOutCubic);
+      pageController.animateToPage(
+        index,
+        duration: Duration(milliseconds: 300),
+        curve: Curves.easeInOutCubic,
+      );
     });
   }
 
@@ -67,10 +79,7 @@ class _BlockTransferParentViewState extends State<BlockTransferParentView> {
             icon: Icon(Icons.messenger_outline_rounded),
             label: 'Notifications',
           ),
-          BottomNavigationBarItem(
-              icon: Icon(Icons.menu),
-              label: 'Profile'
-          ),
+          BottomNavigationBarItem(icon: Icon(Icons.menu), label: 'Profile'),
         ],
       ),
       body: PageView(
@@ -79,9 +88,14 @@ class _BlockTransferParentViewState extends State<BlockTransferParentView> {
         onPageChanged: (index) {
           pageChanged(index);
         },
-        children: const [PortfolioView(), DiscoverView(), TradeView(), NotificationView(), ProfileView()],
+        children: [
+          PortfolioView(market: widget.market),
+          const DiscoverView(),
+          const TradeView(),
+          const NotificationView(),
+          const ProfileView(),
+        ],
       ),
     );
   }
-
 }

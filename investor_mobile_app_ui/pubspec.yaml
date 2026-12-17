@@ -20,7 +20,8 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 version: 1.0.0+1
 
 environment:
-  sdk: '>=2.18.2 <3.0.0'
+  sdk: '>=3.12.0 <4.0.0'
+  flutter: '>=3.44.0'
 
 # Dependencies specify other packages that your package needs in order to work.
 # To automatically upgrade your package dependencies to the latest versions
@@ -31,8 +32,6 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  syncfusion_flutter_charts: ^20.3.52
-  stellar_flutter_sdk: ^1.3.7
 
 
   # The following adds the Cupertino Icons font to your application.
@@ -70,7 +69,7 @@ flutter:
      - asset/images/returns.png
      - asset/images/bc_small1.png
      - asset/images/bc_small2.png
-     - asset/images/direct_trade.png
+     - asset/images/direct_trade.PNG
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/assets-and-images/#resolution-aware
