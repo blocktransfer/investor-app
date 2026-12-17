@@ -43,7 +43,7 @@ class WhyBTThree extends StatelessWidget {
                         /*decoration: BoxDecoration(
                         color: Colors.red,
                         borderRadius: BorderRadius.circular(50.0)),*/
-                        child: Image.asset('asset/images/direct_trade.png',
+                        child: Image.asset('asset/images/direct_trade.PNG',
                             width: width, height: 250)),
                   ),
                 ),

@@ -2,16 +2,17 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:investor_mobile_app_ui/util/assetdata.dart';
 import 'package:investor_mobile_app_ui/util/stockcard.dart';
-import 'package:syncfusion_flutter_charts/charts.dart';
+import '../../util/price_sparkline.dart';
 import '../../util/appcolors.dart';
 
-import 'package:investor_mobile_app_ui/stellar-api/api-test.dart';
+import 'package:investor_mobile_app_ui/demo/market_data.dart';
 
 import '../../util/stockdata.dart';
-import 'dart:developer' as logdev;
 
 class PortfolioView extends StatefulWidget {
-  const PortfolioView({Key? key}) : super(key: key);
+  const PortfolioView({super.key, this.market = const DemoMarketData()});
+
+  final MarketDataSnapshot market;
 
   @override
   State<PortfolioView> createState() => _PortfolioViewState();
@@ -28,39 +29,37 @@ class _PortfolioViewState extends State<PortfolioView> {
     createStockDataAndHoldingsPort();
   }
 
-  void createStockDataAndHoldingsPort() async {
-    final stockdata = await createStockData(
-        "BTC", "GDPJALI4AZKUU2W426U5WKMAT6CN3AJRPIIRYR2YM54TL2GDWO5O2MZM");
-    final holdings = await getAccountHoldings();
-    setState(() {
-      _isLoading = false;
-      stockdataFinal = stockdata;
-      holdingDataFinal = holdings;
-    });
-    logdev.log("${stockdataFinal}");
+  void createStockDataAndHoldingsPort() {
+    stockdataFinal = widget.market.prices();
+    holdingDataFinal = widget.market.holdings();
+    _isLoading = false;
   }
 
   @override
   Widget build(BuildContext context) {
     double width = MediaQuery.of(context).size.width;
     return Scaffold(
-        backgroundColor: AppColors.grayPortfolio,
-        body: Stack(
-          children: [
-            Align(
-              alignment: Alignment.topCenter,
-              child: Container(
-                  /*decoration: BoxDecoration(
+      backgroundColor: AppColors.grayPortfolio,
+      body: Stack(
+        children: [
+          Align(
+            alignment: Alignment.topCenter,
+            child: Container(
+              /*decoration: BoxDecoration(
                         color: Colors.red,
                         borderRadius: BorderRadius.circular(50.0)),*/
-                  child:
-                      Image.asset('asset/images/bc_small2.png', width: width)),
+              child: Image.asset('asset/images/bc_small2.png', width: width),
             ),
-            SingleChildScrollView(
-              child: Column(children: <Widget>[
+          ),
+          SingleChildScrollView(
+            child: Column(
+              children: <Widget>[
                 Padding(
-                  padding:
-                      const EdgeInsets.only(left: 15.0, right: 15.0, top: 50),
+                  padding: const EdgeInsets.only(
+                    left: 15.0,
+                    right: 15.0,
+                    top: 50,
+                  ),
                   child: Center(),
                 ),
                 Card(
@@ -103,7 +102,9 @@ class _PortfolioViewState extends State<PortfolioView> {
                           child: Text(
                             '\$1,281,450.34',
                             style: TextStyle(
-                                color: AppColors.purpleTheme, fontSize: 25),
+                              color: AppColors.purpleTheme,
+                              fontSize: 25,
+                            ),
                           ),
                         ),
                         Align(
@@ -114,35 +115,12 @@ class _PortfolioViewState extends State<PortfolioView> {
                           ),
                         ),
                         _isLoading
-                            ? Center(child: CircularProgressIndicator(color: AppColors.purpleTheme,))
-                            : SfCartesianChart(
-                                plotAreaBorderWidth: 1,
-                                plotAreaBorderColor: Colors.white,
-                                primaryXAxis: DateTimeAxis(
-                                  //Hide the gridlines of x-axis
-                                  majorGridLines: MajorGridLines(width: 0),
-                                  //Hide the axis line of x-axis
-                                  axisLine: AxisLine(width: 0),
-                                  intervalType: DateTimeIntervalType.hours,
+                            ? Center(
+                                child: CircularProgressIndicator(
+                                  color: AppColors.purpleTheme,
                                 ),
-                                primaryYAxis: NumericAxis(
-                                    //Hide the gridlines of y-axis
-                                    majorGridLines: MajorGridLines(width: 0),
-                                    isVisible: false,
-                                    //Hide the axis line of y-axis
-                                    axisLine: AxisLine(width: 0)),
-                                series: <ChartSeries<StockData, DateTime>>[
-                                    SplineSeries(
-                                      dataSource: stockdataFinal,
-                                      width: 4,
-                                      color: AppColors.purpleTheme,
-                                      xValueMapper: (StockData data, _) =>
-                                          data.minute,
-                                      yValueMapper: (StockData data, _) =>
-                                          data.sales,
-                                      animationDuration: 6500,
-                                    )
-                                  ])
+                              )
+                            : PriceSparkline(points: stockdataFinal),
                       ],
                     ),
                   ),
@@ -160,7 +138,11 @@ class _PortfolioViewState extends State<PortfolioView> {
                           ),
                         ),
                         _isLoading
-                            ? Center(child: CircularProgressIndicator(color: AppColors.purpleTheme,))
+                            ? Center(
+                                child: CircularProgressIndicator(
+                                  color: AppColors.purpleTheme,
+                                ),
+                              )
                             : ListView.builder(
                                 padding: EdgeInsets.only(top: 0),
                                 physics: NeverScrollableScrollPhysics(),
@@ -168,15 +150,20 @@ class _PortfolioViewState extends State<PortfolioView> {
                                 itemCount: holdingDataFinal.length,
                                 itemBuilder: (context, index) {
                                   return StockCard(
-                                      asset: holdingDataFinal[index]);
-                                })
+                                    asset: holdingDataFinal[index],
+                                    market: widget.market,
+                                  );
+                                },
+                              ),
                       ],
                     ),
                   ),
                 ),
-              ]),
+              ],
             ),
-          ],
-        ));
+          ),
+        ],
+      ),
+    );
   }
 }
