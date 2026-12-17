@@ -64,6 +64,8 @@ flutter:
   assets:
      - asset/images/BT_logo.png
      - asset/images/BT-Circle_Cut.png
+     - asset/images/account-picker-flag.png
+     - asset/images/account-picker-pattern.png
      - asset/images/VerticalSmall.png
      - asset/images/TradeDiagram.png
      - asset/images/returns.png

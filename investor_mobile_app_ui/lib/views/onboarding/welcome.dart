@@ -62,40 +62,27 @@ class _AccountType extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const purple = Color(0xffac51ff);
-    const pattern = 'asset/images/bc_small1.png';
+    const pattern = 'asset/images/account-picker-pattern.png';
+    const flag = 'asset/images/account-picker-flag.png';
     return Scaffold(
       backgroundColor: Colors.white,
       body: Stack(
         children: [
-          Positioned.fill(
-            child: ExcludeSemantics(
-              child: IgnorePointer(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Opacity(
-                      opacity: .48,
-                      child: Image.asset(
-                        pattern,
-                        height: 145,
-                        width: 435,
-                        fit: BoxFit.cover,
-                      ),
-                    ),
-                    Opacity(
-                      opacity: .48,
-                      child: Image.asset(
-                        pattern,
-                        height: 154,
-                        width: 435,
-                        fit: BoxFit.cover,
-                      ),
-                    ),
-                  ],
+          for (final atTop in [true, false])
+            Positioned(
+              top: atTop ? -16 : null,
+              bottom: atTop ? null : -38,
+              left: atTop ? -100 : null,
+              right: atTop ? null : -102,
+              child: ExcludeSemantics(
+                child: IgnorePointer(
+                  child: Opacity(
+                    opacity: .5,
+                    child: Image.asset(pattern, width: 490, height: 276),
+                  ),
                 ),
               ),
             ),
-          ),
           SafeArea(
             child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(18, 10, 18, 16),
@@ -154,7 +141,7 @@ class _AccountType extends StatelessWidget {
                           }),
                           child: Row(
                             children: [
-                              const SizedBox(width: 34),
+                              const SizedBox(width: 36),
                               Expanded(
                                 child: Text(
                                   kind.label,
@@ -166,13 +153,13 @@ class _AccountType extends StatelessWidget {
                                 ),
                               ),
                               SizedBox(
-                                width: 34,
+                                width: 36,
                                 child: kind.showFlag
-                                    ? const ExcludeSemantics(
-                                        child: Text(
-                                          '🇺🇸',
-                                          textAlign: TextAlign.center,
-                                          style: TextStyle(fontSize: 22),
+                                    ? ExcludeSemantics(
+                                        child: Image.asset(
+                                          flag,
+                                          width: 36,
+                                          height: 36,
                                         ),
                                       )
                                     : null,

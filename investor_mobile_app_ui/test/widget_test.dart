@@ -118,7 +118,17 @@ void main() {
         'Company',
         'Other',
       ]);
-      expect(find.text('🇺🇸'), findsNWidgets(3));
+      final assets = tester
+          .widgetList<Image>(find.byType(Image))
+          .map((widget) => (widget.image as AssetImage).assetName);
+      expect(
+        assets.where((name) => name.endsWith('/account-picker-flag.png')),
+        hasLength(3),
+      );
+      expect(
+        assets.where((name) => name.endsWith('/account-picker-pattern.png')),
+        hasLength(2),
+      );
       await tapText(tester, account);
       expect(find.text('Company Verification'), findsOneWidget);
       expect(find.byType(EditableText), findsNothing);
