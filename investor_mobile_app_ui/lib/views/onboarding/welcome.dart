@@ -68,7 +68,7 @@ class _AccountTypeState extends State<_AccountType> {
   Widget build(BuildContext context) {
     final selection = _kind;
     return _Page(
-      step: 'NEW WALLET · STEP 1 OF 2',
+      step: 'NEW WALLET · STEP 1',
       title: 'Choose an account type',
       description: 'Explore the choices before previewing the next step.',
       children: [
@@ -103,7 +103,12 @@ class _AccountTypeState extends State<_AccountType> {
               ? null
               : () => _open(
                   context,
-                  _AccountPreview(kind: selection, openDemo: widget.openDemo),
+                  selection == _AccountKind.minor
+                      ? _AccountPreview(
+                          kind: selection,
+                          openDemo: widget.openDemo,
+                        )
+                      : _ageStep(selection, widget.openDemo),
                 ),
         ),
       ],
@@ -111,31 +116,143 @@ class _AccountTypeState extends State<_AccountType> {
   }
 }
 
+const _adult = '18 or older';
+const _under18 = 'Under 18';
+const _skip = 'Prefer not to answer';
+
+Widget _ageStep(_AccountKind kind, OpenDemo openDemo) => _Question(
+  step: 'NEW WALLET · STEP 2',
+  title: 'Age verification',
+  description:
+      'Choose a fictional age group for this example. Do not enter your date of birth.',
+  choices: const [_adult, _under18, _skip],
+  next: (choice) => choice == _adult
+      ? _citizenshipStep(kind, openDemo)
+      : _AccountPreview(kind: kind, openDemo: openDemo, ageBlocked: true),
+);
+
+Widget _citizenshipStep(_AccountKind kind, OpenDemo openDemo) => _Question(
+  step: 'NEW WALLET · STEP 3',
+  title: 'Citizenship',
+  description:
+      'Choose a fictional example. This does not determine eligibility or tax status.',
+  choices: const ['U.S. citizen', 'Not a U.S. citizen', _skip],
+  next: (choice) => kind == _AccountKind.trust
+      ? _trustStep(choice, openDemo)
+      : _AccountPreview(kind: kind, openDemo: openDemo, citizenship: choice),
+);
+
+Widget _trustStep(String citizenship, OpenDemo openDemo) => _Question(
+  step: 'NEW WALLET · STEP 4',
+  title: 'Trust type',
+  description:
+      'Choose a fictional trust type. No documents or identifiers are needed for this preview.',
+  choices: const ['Revocable trust', 'Irrevocable trust', 'Not sure'],
+  next: (choice) => _AccountPreview(
+    kind: _AccountKind.trust,
+    openDemo: openDemo,
+    citizenship: citizenship,
+    trust: choice,
+  ),
+);
+
+class _Question extends StatefulWidget {
+  const _Question({
+    required this.step,
+    required this.title,
+    required this.description,
+    required this.choices,
+    required this.next,
+  });
+
+  final String step;
+  final String title;
+  final String description;
+  final List<String> choices;
+  final Widget Function(String choice) next;
+
+  @override
+  State<_Question> createState() => _QuestionState();
+}
+
+class _QuestionState extends State<_Question> {
+  String? _choice;
+
+  @override
+  Widget build(BuildContext context) {
+    final choice = _choice;
+    return _Page(
+      step: widget.step,
+      title: widget.title,
+      description: widget.description,
+      children: [
+        RadioGroup<String>(
+          groupValue: choice,
+          onChanged: (value) => setState(() => _choice = value),
+          child: Column(
+            children: [
+              for (final item in widget.choices)
+                RadioListTile<String>(
+                  value: item,
+                  title: Text(item),
+                  activeColor: _purple,
+                ),
+            ],
+          ),
+        ),
+        _Primary(
+          label: 'Continue',
+          onPressed: choice == null
+              ? null
+              : () => _open(context, widget.next(choice)),
+        ),
+      ],
+    );
+  }
+}
+
 class _AccountPreview extends StatelessWidget {
-  const _AccountPreview({required this.kind, required this.openDemo});
+  const _AccountPreview({
+    required this.kind,
+    required this.openDemo,
+    this.ageBlocked = false,
+    this.citizenship,
+    this.trust,
+  });
 
   final _AccountKind kind;
   final OpenDemo openDemo;
+  final bool ageBlocked;
+  final String? citizenship;
+  final String? trust;
 
   @override
   Widget build(BuildContext context) {
     final individual = kind == _AccountKind.individual;
     return _Page(
-      step: 'NEW WALLET · STEP 2 OF 2',
-      title: '${kind.label} account preview',
-      description: individual
+      step: 'NEW WALLET · PREVIEW',
+      title: ageBlocked
+          ? 'Age preview stops here'
+          : '${kind.label} account preview',
+      description: ageBlocked
+          ? 'This example can’t continue through the adult preview. Go back to change the fictional age group. No eligibility decision was made.'
+          : individual
           ? 'The portfolio uses sample investment data. This does not create a wallet or open an account.'
           : '${kind.label} account setup is not available in this demo. You can change your selection or look around the sample portfolio.',
-      artwork: individual ? Icons.check_circle_outline : Icons.info_outline,
+      artwork: individual && !ageBlocked
+          ? Icons.check_circle_outline
+          : Icons.info_outline,
       children: [
+        if (citizenship != null) Text('Example citizenship: $citizenship'),
+        if (trust != null) Text('Example trust: $trust'),
         _Primary(
           label: 'Open demo portfolio',
           onPressed: () => openDemo(context),
         ),
-        if (!individual)
+        if (ageBlocked || !individual)
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Choose another account type'),
+            child: Text(ageBlocked ? 'Change age example' : 'Back one step'),
           ),
       ],
     );
