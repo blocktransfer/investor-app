@@ -181,7 +181,7 @@ void main() {
     expect(find.text('Age verification'), findsNothing);
     expect(find.byType(EditableText), findsNothing);
     await tapText(tester, 'Back one step');
-    expect(find.text('Choose an account type'), findsOneWidget);
+    expect(find.text('Select account type:'), findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();
     expect(find.text('Welcome to BlockTransfer'), findsOneWidget);
