@@ -50,24 +50,15 @@ void main() {
   Future<void> selectAccount(WidgetTester tester, String account) async {
     await tapText(tester, 'Preview a new wallet');
     await tapText(tester, account);
-    await tapText(tester, 'Continue');
   }
 
   FilledButton continueButton(WidgetTester tester) => tester
       .widget<FilledButton>(find.widgetWithText(FilledButton, 'Continue'));
 
-  testWidgets('requires a choice and retains adult path answers on Back', (
-    tester,
-  ) async {
+  testWidgets('keeps the adult path answers on Back', (tester) async {
     await start(tester);
     await tapText(tester, 'Preview a new wallet');
-    expect(continueButton(tester).onPressed, isNull);
-    for (final account in ['Individual', 'Trust', 'Minor', 'Joint']) {
-      expect(find.text(account), findsOneWidget);
-    }
-
     await tapText(tester, 'Individual');
-    await tapText(tester, 'Continue');
     expect(find.text('Age verification'), findsOneWidget);
     expect(continueButton(tester).onPressed, isNull);
     await tapText(tester, '18 or older');
@@ -96,6 +87,47 @@ void main() {
     expect(find.byType(PortfolioView), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  for (final account in ['Company', 'Other']) {
+    testWidgets('$account previews verification on a small screen', (
+      tester,
+    ) async {
+      await start(tester);
+      tester.view.physicalSize = const Size(320, 530);
+      tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await tapText(tester, 'Preview a new wallet');
+      final buttons = tester.widgetList<ElevatedButton>(
+        find.byType(ElevatedButton),
+      );
+      final labels = buttons.map((button) {
+        final row = button.child! as Row;
+        final label = (row.children[1] as Expanded).child as Text;
+        final flag = (row.children[2] as SizedBox).child;
+        expect(
+          flag is ExcludeSemantics,
+          ['Joint', 'Minor', 'Trust'].contains(label.data),
+        );
+        return label.data;
+      });
+      expect(labels, [
+        'Individual',
+        'Joint',
+        'Minor',
+        'Trust',
+        'Company',
+        'Other',
+      ]);
+      expect(find.text('🇺🇸'), findsNWidgets(3));
+      await tapText(tester, account);
+      expect(find.text('Company Verification'), findsOneWidget);
+      expect(find.byType(EditableText), findsNothing);
+      expect(find.text('Age verification'), findsNothing);
+      await tapText(tester, 'Back to account types');
+      expect(find.text('Select account type:'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   for (final age in ['Under 18', 'Prefer not to answer']) {
     testWidgets('$age cannot advance through the adult preview', (

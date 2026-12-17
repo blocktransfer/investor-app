@@ -8,15 +8,17 @@ const _purple = Color(0xff6036ad);
 const _wash = Color(0xfff6f1ff);
 
 enum _AccountKind {
-  individual('Individual', 'Preview a wallet for one account holder.'),
-  trust('Trust', 'Account selection only; trust setup is not in this demo.'),
-  minor('Minor', 'Account selection only; minor setup is not in this demo.'),
-  joint('Joint', 'Account selection only; joint setup is not in this demo.');
+  individual('Individual'),
+  joint('Joint', showFlag: true),
+  minor('Minor', showFlag: true),
+  trust('Trust', showFlag: true),
+  company('Company'),
+  other('Other');
 
-  const _AccountKind(this.label, this.description);
+  const _AccountKind(this.label, {this.showFlag = false});
 
   final String label;
-  final String description;
+  final bool showFlag;
 }
 
 void _open(BuildContext context, Widget page) =>
@@ -52,66 +54,145 @@ class Welcome extends StatelessWidget {
   }
 }
 
-class _AccountType extends StatefulWidget {
+class _AccountType extends StatelessWidget {
   const _AccountType({required this.openDemo});
 
   final OpenDemo openDemo;
 
   @override
-  State<_AccountType> createState() => _AccountTypeState();
-}
-
-class _AccountTypeState extends State<_AccountType> {
-  _AccountKind? _kind;
-
-  @override
   Widget build(BuildContext context) {
-    final selection = _kind;
-    return _Page(
-      step: 'NEW WALLET · STEP 1',
-      title: 'Choose an account type',
-      description: 'Explore the choices before previewing the next step.',
-      children: [
-        RadioGroup<_AccountKind>(
-          groupValue: selection,
-          onChanged: (choice) => setState(() => _kind = choice),
-          child: Column(
-            children: [
-              for (final kind in _AccountKind.values)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Material(
-                    color: _wash,
-                    borderRadius: BorderRadius.circular(16),
-                    child: RadioListTile<_AccountKind>(
-                      value: kind,
-                      title: Text(kind.label),
-                      subtitle: Text(kind.description),
-                      activeColor: _purple,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
+    const purple = Color(0xffac51ff);
+    const pattern = 'asset/images/bc_small1.png';
+    return Scaffold(
+      backgroundColor: Colors.white,
+      body: Stack(
+        children: [
+          Positioned.fill(
+            child: ExcludeSemantics(
+              child: IgnorePointer(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Opacity(
+                      opacity: .48,
+                      child: Image.asset(
+                        pattern,
+                        height: 145,
+                        width: 435,
+                        fit: BoxFit.cover,
                       ),
                     ),
+                    Opacity(
+                      opacity: .48,
+                      child: Image.asset(
+                        pattern,
+                        height: 154,
+                        width: 435,
+                        fit: BoxFit.cover,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(18, 10, 18, 16),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 460),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: BackButton(
+                          onPressed: () => Navigator.of(context).pop(),
+                        ),
+                      ),
+                      ExcludeSemantics(
+                        child: Image.asset(
+                          'asset/images/BT-Circle_Cut.png',
+                          width: 72,
+                          height: 72,
+                        ),
+                      ),
+                      const SizedBox(height: 71),
+                      const Semantics(
+                        header: true,
+                        child: Text(
+                          'Select account type:',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(fontSize: 26, color: Colors.black),
+                        ),
+                      ),
+                      const SizedBox(height: 52),
+                      for (final kind in _AccountKind.values) ...[
+                        ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: purple,
+                            foregroundColor: Colors.white,
+                            minimumSize: const Size(0, 61),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 10,
+                            ),
+                            elevation: 3,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                          ),
+                          onPressed: () => _open(context, switch (kind) {
+                            _AccountKind.company || _AccountKind.other =>
+                              _CompanyVerification(kind: kind),
+                            _AccountKind.minor => _AccountPreview(
+                              kind: kind,
+                              openDemo: openDemo,
+                            ),
+                            _ => _ageStep(kind, openDemo),
+                          }),
+                          child: Row(
+                            children: [
+                              const SizedBox(width: 34),
+                              Expanded(
+                                child: Text(
+                                  kind.label,
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                    fontSize: 28,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                              SizedBox(
+                                width: 34,
+                                child: kind.showFlag
+                                    ? const ExcludeSemantics(
+                                        child: Text(
+                                          '🇺🇸',
+                                          textAlign: TextAlign.center,
+                                          style: TextStyle(fontSize: 22),
+                                        ),
+                                      )
+                                    : null,
+                              ),
+                            ],
+                          ),
+                        ),
+                        if (kind != _AccountKind.other)
+                          SizedBox(
+                            height: kind == _AccountKind.individual ? 30 : 20,
+                          ),
+                      ],
+                    ],
                   ),
                 ),
-            ],
+              ),
+            ),
           ),
-        ),
-        _Primary(
-          label: 'Continue',
-          onPressed: selection == null
-              ? null
-              : () => _open(
-                  context,
-                  selection == _AccountKind.minor
-                      ? _AccountPreview(
-                          kind: selection,
-                          openDemo: widget.openDemo,
-                        )
-                      : _ageStep(selection, widget.openDemo),
-                ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -123,8 +204,7 @@ const _skip = 'Prefer not to answer';
 Widget _ageStep(_AccountKind kind, OpenDemo openDemo) => _Question(
   step: 'NEW WALLET · STEP 2',
   title: 'Age verification',
-  description:
-      'Choose a fictional age group for this example. Do not enter your date of birth.',
+  description: 'Choose a fictional age group for this example. Do not enter your date of birth.',
   choices: const [_adult, _under18, _skip],
   next: (choice) => choice == _adult
       ? _citizenshipStep(kind, openDemo)
@@ -134,8 +214,7 @@ Widget _ageStep(_AccountKind kind, OpenDemo openDemo) => _Question(
 Widget _citizenshipStep(_AccountKind kind, OpenDemo openDemo) => _Question(
   step: 'NEW WALLET · STEP 3',
   title: 'Citizenship',
-  description:
-      'Choose a fictional example. This does not determine eligibility or tax status.',
+  description: 'Choose a fictional example. This does not determine eligibility or tax status.',
   choices: const ['U.S. citizen', 'Not a U.S. citizen', _skip],
   next: (choice) => kind == _AccountKind.trust
       ? _trustStep(choice, openDemo)
@@ -145,8 +224,7 @@ Widget _citizenshipStep(_AccountKind kind, OpenDemo openDemo) => _Question(
 Widget _trustStep(String citizenship, OpenDemo openDemo) => _Question(
   step: 'NEW WALLET · STEP 4',
   title: 'Trust type',
-  description:
-      'Choose a fictional trust type. No documents or identifiers are needed for this preview.',
+  description: 'Choose a fictional trust type. No documents or identifiers are needed for this preview.',
   choices: const ['Revocable trust', 'Irrevocable trust', 'Not sure'],
   next: (choice) => _AccountPreview(
     kind: _AccountKind.trust,
@@ -259,6 +337,32 @@ class _AccountPreview extends StatelessWidget {
   }
 }
 
+class _CompanyVerification extends StatelessWidget {
+  const _CompanyVerification({required this.kind});
+
+  final _AccountKind kind;
+
+  @override
+  Widget build(BuildContext context) {
+    return _Page(
+      step: 'NEW WALLET · STEP 2',
+      title: 'Company Verification',
+      description:
+          'This screen previews the verification handoff for the ${kind.label} account type. Verification is not available in this demo.',
+      artwork: Icons.business_outlined,
+      children: [
+        const Text(
+          'Do not provide company details, email addresses, or documents. Nothing is collected or submitted.',
+        ),
+        _Primary(
+          label: 'Back to account types',
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+      ],
+    );
+  }
+}
+
 class _ExistingWallet extends StatelessWidget {
   const _ExistingWallet({required this.openDemo});
 
@@ -269,8 +373,7 @@ class _ExistingWallet extends StatelessWidget {
     return _Page(
       step: 'EXISTING WALLET',
       title: 'Wallet import is not available',
-      description:
-          'This is an offline demo. It won’t recover or connect to an existing wallet. Never enter a recovery phrase here.',
+      description: 'This is an offline demo. It won’t recover or connect to an existing wallet. Never enter a recovery phrase here.',
       artwork: Icons.lock_outline,
       children: [
         _Primary(
