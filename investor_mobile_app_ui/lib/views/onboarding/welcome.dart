@@ -119,9 +119,9 @@ class _AccountType extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 71),
-                      const Semantics(
+                      Semantics(
                         header: true,
-                        child: Text(
+                        child: const Text(
                           'Select account type:',
                           textAlign: TextAlign.center,
                           style: TextStyle(fontSize: 26, color: Colors.black),
