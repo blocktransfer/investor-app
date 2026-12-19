@@ -67,22 +67,40 @@ class _AccountType extends StatelessWidget {
     return Scaffold(
       backgroundColor: Colors.white,
       body: Stack(
+        fit: StackFit.expand,
         children: [
-          for (final atTop in [true, false])
+          for (final slot in const [
+            (left: -228.0, top: -58.0, right: null, bottom: null),
+            (left: null, top: -138.0, right: -288.0, bottom: null),
+            (left: -358.0, top: null, right: null, bottom: -30.0),
+            (left: null, top: null, right: -313.0, bottom: -33.0),
+          ])
             Positioned(
-              top: atTop ? -16 : null,
-              bottom: atTop ? null : -38,
-              left: atTop ? -100 : null,
-              right: atTop ? null : -102,
+              left: slot.left,
+              top: slot.top,
+              right: slot.right,
+              bottom: slot.bottom,
               child: ExcludeSemantics(
                 child: IgnorePointer(
-                  child: Opacity(
-                    opacity: .5,
-                    child: Image.asset(pattern, width: 490, height: 276),
+                  child: Transform.flip(
+                    flipX: true,
+                    child: Image.asset(
+                      pattern,
+                      width: 435,
+                      height: 279,
+                      fit: BoxFit.cover,
+                    ),
                   ),
                 ),
               ),
             ),
+          const Positioned(
+            right: 30,
+            bottom: 131,
+            width: 43,
+            height: 67,
+            child: IgnorePointer(child: ColoredBox(color: Colors.white)),
+          ),
           SafeArea(
             child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(18, 10, 18, 16),

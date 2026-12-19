@@ -88,6 +88,28 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('account picker places the four Figma pattern slots', (
+    tester,
+  ) async {
+    await start(tester);
+    tester.view.physicalSize = const Size(375, 812);
+    await tapText(tester, 'Preview a new wallet');
+    final pattern = find.byWidgetPredicate(
+      (widget) =>
+          widget is Image &&
+          (widget.image as AssetImage).assetName.endsWith(
+            '/account-picker-pattern.png',
+          ),
+    );
+    expect(pattern, findsNWidgets(4));
+    expect(List.generate(4, (i) => tester.getRect(pattern.at(i))), const [
+      Rect.fromLTWH(-228, -58, 435, 279),
+      Rect.fromLTWH(228, -138, 435, 279),
+      Rect.fromLTWH(-358, 563, 435, 279),
+      Rect.fromLTWH(253, 566, 435, 279),
+    ]);
+  });
+
   for (final account in ['Company', 'Other']) {
     testWidgets('$account previews verification on a small screen', (
       tester,
@@ -127,7 +149,7 @@ void main() {
       );
       expect(
         assets.where((name) => name.endsWith('/account-picker-pattern.png')),
-        hasLength(2),
+        hasLength(4),
       );
       await tapText(tester, account);
       expect(find.text('Company Verification'), findsOneWidget);
