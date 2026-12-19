@@ -94,6 +94,12 @@ void main() {
     await start(tester);
     tester.view.physicalSize = const Size(375, 812);
     await tapText(tester, 'Preview a new wallet');
+    final buttons = find.byType(ElevatedButton);
+    expect(buttons, findsNWidgets(6));
+    expect(
+      List.generate(6, (i) => tester.getSize(buttons.at(i)).height),
+      everyElement(greaterThanOrEqualTo(61)),
+    );
     final pattern = find.byWidgetPredicate(
       (widget) =>
           widget is Image &&

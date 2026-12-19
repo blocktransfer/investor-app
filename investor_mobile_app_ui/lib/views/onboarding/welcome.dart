@@ -103,7 +103,7 @@ class _AccountType extends StatelessWidget {
           ),
           SafeArea(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(18, 10, 18, 16),
+              padding: const EdgeInsets.fromLTRB(18, 17, 18, 16),
               child: Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 460),
@@ -123,7 +123,7 @@ class _AccountType extends StatelessWidget {
                           height: 72,
                         ),
                       ),
-                      const SizedBox(height: 71),
+                      const SizedBox(height: 80),
                       Semantics(
                         header: true,
                         child: const Text(
@@ -132,15 +132,16 @@ class _AccountType extends StatelessWidget {
                           style: TextStyle(fontSize: 26, color: Colors.black),
                         ),
                       ),
-                      const SizedBox(height: 52),
+                      const SizedBox(height: 54),
                       for (final kind in _AccountKind.values) ...[
                         ElevatedButton(
                           style: ElevatedButton.styleFrom(
                             backgroundColor: purple,
                             foregroundColor: Colors.white,
                             minimumSize: const Size(0, 61),
+                            visualDensity: VisualDensity.standard,
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 14,
+                              horizontal: 22,
                               vertical: 10,
                             ),
                             elevation: 3,
@@ -209,7 +210,8 @@ const _skip = 'Prefer not to answer';
 Widget _ageStep(_AccountKind kind, OpenDemo openDemo) => _Question(
   step: 'NEW WALLET · STEP 2',
   title: 'Age verification',
-  description: 'Choose a fictional age group for this example. Do not enter your date of birth.',
+  description:
+      'Choose a fictional age group for this example. Do not enter your date of birth.',
   choices: const [_adult, _under18, _skip],
   next: (choice) => choice == _adult
       ? _citizenshipStep(kind, openDemo)
@@ -219,7 +221,8 @@ Widget _ageStep(_AccountKind kind, OpenDemo openDemo) => _Question(
 Widget _citizenshipStep(_AccountKind kind, OpenDemo openDemo) => _Question(
   step: 'NEW WALLET · STEP 3',
   title: 'Citizenship',
-  description: 'Choose a fictional example. This does not determine eligibility or tax status.',
+  description:
+      'Choose a fictional example. This does not determine eligibility or tax status.',
   choices: const ['U.S. citizen', 'Not a U.S. citizen', _skip],
   next: (choice) => kind == _AccountKind.trust
       ? _trustStep(choice, openDemo)
@@ -229,7 +232,8 @@ Widget _citizenshipStep(_AccountKind kind, OpenDemo openDemo) => _Question(
 Widget _trustStep(String citizenship, OpenDemo openDemo) => _Question(
   step: 'NEW WALLET · STEP 4',
   title: 'Trust type',
-  description: 'Choose a fictional trust type. No documents or identifiers are needed for this preview.',
+  description:
+      'Choose a fictional trust type. No documents or identifiers are needed for this preview.',
   choices: const ['Revocable trust', 'Irrevocable trust', 'Not sure'],
   next: (choice) => _AccountPreview(
     kind: _AccountKind.trust,
@@ -378,7 +382,8 @@ class _ExistingWallet extends StatelessWidget {
     return _Page(
       step: 'EXISTING WALLET',
       title: 'Wallet import is not available',
-      description: 'This is an offline demo. It won’t recover or connect to an existing wallet. Never enter a recovery phrase here.',
+      description:
+          'This is an offline demo. It won’t recover or connect to an existing wallet. Never enter a recovery phrase here.',
       artwork: Icons.lock_outline,
       children: [
         _Primary(
