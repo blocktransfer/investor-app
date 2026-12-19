@@ -50,24 +50,15 @@ void main() {
   Future<void> selectAccount(WidgetTester tester, String account) async {
     await tapText(tester, 'Preview a new wallet');
     await tapText(tester, account);
-    await tapText(tester, 'Continue');
   }
 
   FilledButton continueButton(WidgetTester tester) => tester
       .widget<FilledButton>(find.widgetWithText(FilledButton, 'Continue'));
 
-  testWidgets('requires a choice and retains adult path answers on Back', (
-    tester,
-  ) async {
+  testWidgets('keeps the adult path answers on Back', (tester) async {
     await start(tester);
     await tapText(tester, 'Preview a new wallet');
-    expect(continueButton(tester).onPressed, isNull);
-    for (final account in ['Individual', 'Trust', 'Minor', 'Joint']) {
-      expect(find.text(account), findsOneWidget);
-    }
-
     await tapText(tester, 'Individual');
-    await tapText(tester, 'Continue');
     expect(find.text('Age verification'), findsOneWidget);
     expect(continueButton(tester).onPressed, isNull);
     await tapText(tester, '18 or older');
@@ -96,6 +87,85 @@ void main() {
     expect(find.byType(PortfolioView), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('account picker places the four Figma pattern slots', (
+    tester,
+  ) async {
+    await start(tester);
+    tester.view.physicalSize = const Size(375, 812);
+    await tapText(tester, 'Preview a new wallet');
+    final buttons = find.byType(ElevatedButton);
+    expect(buttons, findsNWidgets(6));
+    expect(
+      List.generate(6, (i) => tester.getSize(buttons.at(i)).height),
+      everyElement(greaterThanOrEqualTo(61)),
+    );
+    final pattern = find.byWidgetPredicate(
+      (widget) =>
+          widget is Image &&
+          (widget.image as AssetImage).assetName.endsWith(
+            '/account-picker-pattern.png',
+          ),
+    );
+    expect(pattern, findsNWidgets(4));
+    expect(List.generate(4, (i) => tester.getRect(pattern.at(i))), const [
+      Rect.fromLTWH(-228, -58, 435, 279),
+      Rect.fromLTWH(228, -138, 435, 279),
+      Rect.fromLTWH(-358, 563, 435, 279),
+      Rect.fromLTWH(253, 566, 435, 279),
+    ]);
+  });
+
+  for (final account in ['Company', 'Other']) {
+    testWidgets('$account previews verification on a small screen', (
+      tester,
+    ) async {
+      await start(tester);
+      tester.view.physicalSize = const Size(320, 530);
+      tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await tapText(tester, 'Preview a new wallet');
+      final buttons = tester.widgetList<ElevatedButton>(
+        find.byType(ElevatedButton),
+      );
+      final labels = buttons.map((button) {
+        final row = button.child! as Row;
+        final label = (row.children[1] as Expanded).child as Text;
+        final flag = (row.children[2] as SizedBox).child;
+        expect(
+          flag is ExcludeSemantics,
+          ['Joint', 'Minor', 'Trust'].contains(label.data),
+        );
+        return label.data;
+      });
+      expect(labels, [
+        'Individual',
+        'Joint',
+        'Minor',
+        'Trust',
+        'Company',
+        'Other',
+      ]);
+      final assets = tester
+          .widgetList<Image>(find.byType(Image))
+          .map((widget) => (widget.image as AssetImage).assetName);
+      expect(
+        assets.where((name) => name.endsWith('/account-picker-flag.png')),
+        hasLength(3),
+      );
+      expect(
+        assets.where((name) => name.endsWith('/account-picker-pattern.png')),
+        hasLength(4),
+      );
+      await tapText(tester, account);
+      expect(find.text('Company Verification'), findsOneWidget);
+      expect(find.byType(EditableText), findsNothing);
+      expect(find.text('Age verification'), findsNothing);
+      await tapText(tester, 'Back to account types');
+      expect(find.text('Select account type:'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   for (final age in ['Under 18', 'Prefer not to answer']) {
     testWidgets('$age cannot advance through the adult preview', (
@@ -149,7 +219,7 @@ void main() {
     expect(find.text('Age verification'), findsNothing);
     expect(find.byType(EditableText), findsNothing);
     await tapText(tester, 'Back one step');
-    expect(find.text('Choose an account type'), findsOneWidget);
+    expect(find.text('Select account type:'), findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();
     expect(find.text('Welcome to BlockTransfer'), findsOneWidget);
