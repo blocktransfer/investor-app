@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:investor_mobile_app_ui/util/assetdata.dart';
 import 'package:investor_mobile_app_ui/util/stockcard.dart';
+
 import '../../util/price_sparkline.dart';
 import '../../util/appcolors.dart';
 
@@ -10,9 +11,14 @@ import 'package:investor_mobile_app_ui/demo/market_data.dart';
 import '../../util/stockdata.dart';
 
 class PortfolioView extends StatefulWidget {
-  const PortfolioView({super.key, this.market = const DemoMarketData()});
+  const PortfolioView({
+    super.key,
+    this.market = const DemoMarketData(),
+    this.onSaveDraft,
+  });
 
   final MarketDataSnapshot market;
+  final ValueChanged<String>? onSaveDraft;
 
   @override
   State<PortfolioView> createState() => _PortfolioViewState();
@@ -152,6 +158,7 @@ class _PortfolioViewState extends State<PortfolioView> {
                                   return StockCard(
                                     asset: holdingDataFinal[index],
                                     market: widget.market,
+                                    onSaveDraft: widget.onSaveDraft,
                                   );
                                 },
                               ),

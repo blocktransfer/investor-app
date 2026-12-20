@@ -8,18 +8,19 @@ import 'assetdata.dart';
 class StockCard extends StatelessWidget {
   final AssetData asset;
   final MarketDataSnapshot market;
+  final ValueChanged<String>? onSaveDraft;
 
   @override
   Widget build(BuildContext context) {
     double width = MediaQuery.of(context).size.width;
     return GestureDetector(
-      onTap: () {
-        print("Tapped a Asset: ${asset.getName()}");
-        Navigator.of(context).push(
-          MaterialPageRoute(
+      onTap: () async {
+        final draft = await Navigator.of(context).push<String>(
+          MaterialPageRoute<String>(
             builder: (context) => AssetView(asset, market: market),
           ),
         );
+        if (context.mounted && draft != null) onSaveDraft?.call(draft);
       },
       child: Container(
         decoration: BoxDecoration(
@@ -84,5 +85,6 @@ class StockCard extends StatelessWidget {
     super.key,
     required this.asset,
     this.market = const DemoMarketData(),
+    this.onSaveDraft,
   });
 }
