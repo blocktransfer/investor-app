@@ -2,11 +2,15 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:investor_mobile_app_ui/util/assetdata.dart';
 import 'package:investor_mobile_app_ui/util/bidsandasks.dart';
+
 import '../../util/price_sparkline.dart';
 
 import '../../demo/market_data.dart';
 import '../../util/appcolors.dart';
-import '../../util/num_pad.dart';
+import 'trade-draft-dialog.dart';
+
+import 'dart:math' as math;
+
 import '../../util/stockdata.dart';
 
 class AssetView extends StatefulWidget {
@@ -30,7 +34,6 @@ class AssetViewState extends State<AssetView> {
   double finalPrice = 0.0;
   double percentChange = 0.0;
   bool _isLoading = false;
-  final TextEditingController _myController = TextEditingController();
 
   @override
   void initState() {
@@ -49,12 +52,6 @@ class AssetViewState extends State<AssetView> {
           ? 0
           : (finalPrice - initPrice) / initPrice * 100;
     }
-  }
-
-  @override
-  void dispose() {
-    _myController.dispose();
-    super.dispose();
   }
 
   @override
@@ -166,7 +163,7 @@ class AssetViewState extends State<AssetView> {
                                 physics: NeverScrollableScrollPhysics(),
                                 padding: EdgeInsets.only(top: 10),
                                 shrinkWrap: true,
-                                itemCount: asks.length,
+                                itemCount: math.max(asks.length, bids.length),
                                 itemBuilder: (context, index) {
                                   return Row(
                                     mainAxisAlignment: MainAxisAlignment.center,
@@ -188,7 +185,9 @@ class AssetViewState extends State<AssetView> {
                                           child: Align(
                                             alignment: Alignment.center,
                                             child: Text(
-                                              '${bids[index].price.toStringAsFixed(3)} x ${bids[index].amount.toStringAsFixed(3)}',
+                                              index < bids.length
+                                                  ? '${bids[index].price.toStringAsFixed(3)} x ${bids[index].amount.toStringAsFixed(3)}'
+                                                  : '—',
                                               style: TextStyle(
                                                 color: Colors.black,
                                                 fontSize: 15,
@@ -214,7 +213,9 @@ class AssetViewState extends State<AssetView> {
                                           child: Align(
                                             alignment: Alignment.center,
                                             child: Text(
-                                              '${asks[index].amount.toStringAsFixed(3)} x ${asks[index].price.toStringAsFixed(3)}',
+                                              index < asks.length
+                                                  ? '${asks[index].amount.toStringAsFixed(3)} x ${asks[index].price.toStringAsFixed(3)}'
+                                                  : '—',
                                               style: TextStyle(
                                                 color: Colors.black,
                                                 fontSize: 15,
@@ -247,7 +248,7 @@ class AssetViewState extends State<AssetView> {
                 ),
                 child: TextButton(
                   onPressed: () {
-                    slideTradeSheet();
+                    _reviewTrade();
                   },
                   child: Text(
                     'Trade',
@@ -262,105 +263,11 @@ class AssetViewState extends State<AssetView> {
     );
   }
 
-  void slideTradeSheet() {
-    double height = MediaQuery.of(context).size.height;
-    showModalBottomSheet(
-      barrierColor: Colors.transparent,
-      context: context,
-      builder: (context) {
-        return Container(
-          height: height - 200,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.only(
-              topLeft: Radius.circular(40),
-              topRight: Radius.circular(40),
-            ),
-            color: AppColors.darkTradeWidget,
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: <Widget>[
-              Icon(Icons.keyboard_arrow_down_sharp, color: Colors.white),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: <Widget>[
-                  Text(
-                    'Buy',
-                    style: TextStyle(color: Colors.white, fontSize: 25),
-                  ),
-                  Text(
-                    'Sell',
-                    style: TextStyle(color: Colors.white, fontSize: 25),
-                  ),
-                ],
-              ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: <Widget>[
-                  Text(
-                    'At',
-                    style: TextStyle(color: Colors.white, fontSize: 25),
-                  ),
-                  SizedBox(
-                    // <-- SEE HERE
-                    width: 200,
-                    child: TextField(
-                      controller: _myController,
-                      textAlign: TextAlign.center,
-                      decoration: InputDecoration(
-                        filled: true,
-                        fillColor: Colors.white,
-                        labelText: '\$${finalPrice}',
-                        border: OutlineInputBorder(),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: <Widget>[
-                  Text(
-                    'For',
-                    style: TextStyle(color: Colors.white, fontSize: 25),
-                  ),
-                  SizedBox(
-                    // <-- SEE HERE
-                    width: 200,
-                    child: TextField(
-                      controller: _myController,
-                      textAlign: TextAlign.center,
-                      decoration: InputDecoration(
-                        filled: true,
-                        fillColor: Colors.white,
-                        labelText: '\$900',
-                        border: OutlineInputBorder(),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              NumPad(
-                buttonSize: 44,
-                buttonColor: AppColors.purpleTheme,
-                iconColor: AppColors.purpleTheme,
-                controller: _myController,
-                delete: () {
-                  _myController.text = _myController.text.substring(
-                    0,
-                    _myController.text.length - 1,
-                  );
-                },
-                // do something with the input numbers
-                onSubmit: () {
-                  // Navigator.push(context,
-                  //     MaterialPageRoute(builder: (_) => FinalScreenExisting()));
-                },
-              ),
-            ],
-          ),
-        );
-      },
+  Future<void> _reviewTrade() async {
+    final draft = await showTradeDraftDialog(
+      context,
+      widget.assetData.assetName.toUpperCase(),
     );
+    if (mounted && draft != null) Navigator.pop(context, draft);
   }
 }

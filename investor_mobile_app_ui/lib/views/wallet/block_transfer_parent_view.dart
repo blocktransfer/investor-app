@@ -1,6 +1,8 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+
 import '../../demo/market_data.dart';
+
 import 'package:investor_mobile_app_ui/views/wallet/discover.dart';
 import 'package:investor_mobile_app_ui/views/wallet/notification.dart';
 import 'package:investor_mobile_app_ui/views/wallet/portfolio.dart';
@@ -48,6 +50,14 @@ class _BlockTransferParentViewState extends State<BlockTransferParentView> {
     });
   }
 
+  void _saveDraft(String draft) {
+    setState(() {
+      _drafts.insert(0, draft);
+      if (_drafts.length > 50) _drafts.removeLast();
+    });
+    bottomTapped(3);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -90,15 +100,9 @@ class _BlockTransferParentViewState extends State<BlockTransferParentView> {
           pageChanged(index);
         },
         children: [
-          PortfolioView(market: widget.market),
+          PortfolioView(market: widget.market, onSaveDraft: _saveDraft),
           const DiscoverView(),
-          TradeView(onSave: (draft) {
-            setState(() {
-              _drafts.insert(0, draft);
-              if (_drafts.length > 50) _drafts.removeLast();
-            });
-            bottomTapped(3);
-          }),
+          TradeView(onSave: _saveDraft),
           NotificationView(
             drafts: List.unmodifiable(_drafts),
             onOpenTrade: () => bottomTapped(2),
