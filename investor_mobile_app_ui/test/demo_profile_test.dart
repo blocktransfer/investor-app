@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:investor_mobile_app_ui/main.dart';
 import 'package:investor_mobile_app_ui/views/wallet/notification.dart';
 import 'package:investor_mobile_app_ui/views/wallet/portfolio.dart';
+import 'package:investor_mobile_app_ui/views/wallet/profile.dart';
 
 void main() {
   testWidgets('demo profile links to local account details and wallet tabs', (
@@ -31,6 +32,22 @@ void main() {
     await tap(find.byIcon(Icons.menu));
     await tap(find.text('Portfolio overview'));
     expect(find.byType(PortfolioView), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+  testWidgets('demo profile details fit a compact phone', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, 720);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ProfileView(onOpenPortfolio: () {}, onOpenActivity: () {}),
+      ),
+    );
+    await tester.tap(find.text('Account details'));
+    await tester.pumpAndSettle();
+    expect(find.text('Not assigned to demo accounts.'), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
     expect(tester.takeException(), isNull);
   });
 }
