@@ -93,7 +93,10 @@ class _BlockTransferParentViewState extends State<BlockTransferParentView> {
           const DiscoverView(),
           const TradeView(),
           const NotificationView(),
-          const ProfileView(),
+          ProfileView(
+            onOpenPortfolio: () => bottomTapped(0),
+            onOpenActivity: () => bottomTapped(3),
+          ),
         ],
       ),
     );
