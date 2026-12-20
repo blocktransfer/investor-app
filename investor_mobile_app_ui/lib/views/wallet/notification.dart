@@ -1,35 +1,36 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
-class NotificationView extends StatefulWidget {
-  const NotificationView({Key? key}) : super(key: key);
+class NotificationView extends StatelessWidget {
+  const NotificationView({
+    super.key,
+    required this.drafts,
+    required this.onOpenTrade,
+  });
 
-  @override
-  State<NotificationView> createState() => _NotificationViewState();
-}
+  final List<String> drafts;
+  final VoidCallback onOpenTrade;
 
-class _NotificationViewState extends State<NotificationView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-        backgroundColor: Colors.white,
-        body: Stack(
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(16),
           children: [
-            SingleChildScrollView(
-              child: Column(children: <Widget>[
-                Padding(
-                  padding: const EdgeInsets.only(left: 15.0, right: 15.0, top: 50),
-                  child: Center(
-                    child: Text(
-                      'Notifications',
-                      style: TextStyle(color: Colors.black, fontSize: 25),
-                    ),
-                  ),
-                ),
-              ]),
-            ),
+            Text('Notifications', style: Theme.of(context).textTheme.headlineSmall),
+            const Text('Demo drafts are not submitted or retained after restart.'),
+            if (drafts.isEmpty) const Text('No demo drafts yet.'),
+            TextButton(onPressed: onOpenTrade, child: const Text('Go to Trade')),
+            for (final draft in drafts)
+              Card(child: ListTile(
+                leading: const Icon(Icons.receipt_long_outlined),
+                title: Text(draft),
+                subtitle: const Text('Demo draft saved'),
+              )),
           ],
-        )
+        ),
+      ),
     );
   }
 }

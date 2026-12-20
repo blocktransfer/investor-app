@@ -22,6 +22,7 @@ class BlockTransferParentView extends StatefulWidget {
 
 class _BlockTransferParentViewState extends State<BlockTransferParentView> {
   int bottomSelectedIndex = 0;
+  final _drafts = <String>[];
   final pageController = PageController(initialPage: 0, keepPage: true);
 
   @override
@@ -91,8 +92,17 @@ class _BlockTransferParentViewState extends State<BlockTransferParentView> {
         children: [
           PortfolioView(market: widget.market),
           const DiscoverView(),
-          const TradeView(),
-          const NotificationView(),
+          TradeView(onSave: (draft) {
+            setState(() {
+              _drafts.insert(0, draft);
+              if (_drafts.length > 50) _drafts.removeLast();
+            });
+            bottomTapped(3);
+          }),
+          NotificationView(
+            drafts: List.unmodifiable(_drafts),
+            onOpenTrade: () => bottomTapped(2),
+          ),
           ProfileView(
             onOpenPortfolio: () => bottomTapped(0),
             onOpenActivity: () => bottomTapped(3),
