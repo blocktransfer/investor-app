@@ -40,31 +40,38 @@ class StockCard extends StatelessWidget {
                 backgroundColor: Colors.blue, // <-- Button color
               ),
             ),
-            Column(
-              children: <Widget>[
-                Text(
-                  asset.getName(),
-                  style: TextStyle(color: Colors.black, fontSize: 15),
+            Flexible(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                child: Column(
+                  children: <Widget>[
+                    Text(
+                      asset.getName(),
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: Colors.black, fontSize: 15),
+                    ),
+                    Text(
+                      "Balance: ${asset.getBalances()}",
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: Colors.black, fontSize: 11),
+                    ),
+                  ],
                 ),
-                Text(
-                  "Balance: ${asset.getBalances()}",
-                  style: TextStyle(color: Colors.black, fontSize: 11),
-                ),
-              ],
+              ),
             ),
             Container(
-              height: 35,
+              constraints: const BoxConstraints(minHeight: 35),
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
               width: 100,
               decoration: BoxDecoration(
                 color: Colors.green,
                 borderRadius: BorderRadius.circular(20),
               ),
-              child: Align(
-                alignment: Alignment.center,
-                child: Text(
-                  '${asset.getBalances()}',
-                  style: TextStyle(color: Colors.white, fontSize: 15),
-                ),
+              alignment: Alignment.center,
+              child: Text(
+                "${asset.getBalances()}",
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: Colors.white, fontSize: 15),
               ),
             ),
           ],
