@@ -103,7 +103,10 @@ class _BlockTransferParentViewState extends State<BlockTransferParentView> {
             drafts: List.unmodifiable(_drafts),
             onOpenTrade: () => bottomTapped(2),
           ),
-          const ProfileView(),
+          ProfileView(
+            onOpenPortfolio: () => bottomTapped(0),
+            onOpenActivity: () => bottomTapped(3),
+          ),
         ],
       ),
     );
