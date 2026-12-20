@@ -101,7 +101,7 @@ class _BlockTransferParentViewState extends State<BlockTransferParentView> {
         },
         children: [
           PortfolioView(market: widget.market, onSaveDraft: _saveDraft),
-          const DiscoverView(),
+          DiscoverView(onSaveDraft: _saveDraft),
           TradeView(onSave: _saveDraft),
           NotificationView(
             drafts: List.unmodifiable(_drafts),

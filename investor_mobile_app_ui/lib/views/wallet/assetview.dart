@@ -19,8 +19,10 @@ class AssetView extends StatefulWidget {
     this.assetData, {
     super.key,
     this.market = const DemoMarketData(),
+    this.showDiscoveryContext = false,
   });
   final MarketDataSnapshot market;
+  final bool showDiscoveryContext;
 
   @override
   AssetViewState createState() => AssetViewState();
@@ -58,6 +60,9 @@ class AssetViewState extends State<AssetView> {
   Widget build(BuildContext context) {
     double width = MediaQuery.of(context).size.width;
     return Scaffold(
+      appBar: widget.showDiscoveryContext
+          ? AppBar(title: const Text('Synthetic asset'))
+          : null,
       backgroundColor: AppColors.grayPortfolio,
       body: Stack(
         children: [
@@ -159,6 +164,8 @@ class AssetViewState extends State<AssetView> {
                                   color: AppColors.purpleTheme,
                                 ),
                               )
+                            : bids.isEmpty && asks.isEmpty
+                            ? const Text('No order-book data available.')
                             : ListView.builder(
                                 physics: NeverScrollableScrollPhysics(),
                                 padding: EdgeInsets.only(top: 10),
