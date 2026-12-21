@@ -32,9 +32,6 @@ class AssetViewState extends State<AssetView> {
   List<StockData> stockdataFinal = List.empty(growable: true);
   List<BidsAndAsks> bids = List.empty(growable: true);
   List<BidsAndAsks> asks = List.empty(growable: true);
-  double initPrice = 0.0;
-  double finalPrice = 0.0;
-  double percentChange = 0.0;
   bool _isLoading = false;
 
   @override
@@ -44,25 +41,35 @@ class AssetViewState extends State<AssetView> {
   }
 
   void createStockDataAndOrderBook() {
-    stockdataFinal = widget.market.prices();
+    stockdataFinal =
+        widget.market
+            .prices()
+            .where((point) => point.sales.isFinite && point.sales >= 0)
+            .toList()
+          ..sort((a, b) => a.minute.compareTo(b.minute));
     asks = widget.market.asks();
     bids = widget.market.bids();
-    if (stockdataFinal.isNotEmpty) {
-      initPrice = stockdataFinal.first.sales;
-      finalPrice = stockdataFinal.last.sales;
-      percentChange = initPrice == 0
-          ? 0
-          : (finalPrice - initPrice) / initPrice * 100;
-    }
   }
 
   @override
   Widget build(BuildContext context) {
     double width = MediaQuery.of(context).size.width;
+    final last = stockdataFinal.isEmpty ? null : stockdataFinal.last.sales;
+    final first = stockdataFinal.length < 2 ? null : stockdataFinal.first.sales;
+    final delta = first != null && last != null ? last - first : null;
+    final percent = first != null && first > 0 && delta != null
+        ? delta / first * 100
+        : null;
+    final change = delta != null && percent != null && percent.isFinite
+        ? '${delta < 0 ? '-' : '+'} \$${delta.abs().toStringAsFixed(8)} '
+              '(${percent.toStringAsFixed(3)}%)'
+        : null;
     return Scaffold(
-      appBar: widget.showDiscoveryContext
-          ? AppBar(title: const Text('Synthetic asset'))
-          : null,
+      appBar: AppBar(
+        title: Text(
+          widget.showDiscoveryContext ? 'Synthetic asset' : 'Asset details',
+        ),
+      ),
       backgroundColor: AppColors.grayPortfolio,
       body: Stack(
         children: [
@@ -100,41 +107,27 @@ class AssetViewState extends State<AssetView> {
                         ),
                         Align(
                           alignment: Alignment.topLeft,
-                          child: _isLoading
-                              ? Text(
-                                  'Loading',
-                                  style: TextStyle(
-                                    color: AppColors.purpleTheme,
-                                    fontSize: 25,
-                                  ),
-                                )
-                              : Text(
-                                  '\$${finalPrice}',
-                                  style: TextStyle(
-                                    color: AppColors.purpleTheme,
-                                    fontSize: 25,
-                                  ),
-                                ),
+                          child: Text(
+                            last == null
+                                ? 'No demo price available.'
+                                : '\$$last',
+                            style: TextStyle(
+                              color: AppColors.purpleTheme,
+                              fontSize: last == null ? 16 : 25,
+                            ),
+                          ),
                         ),
-                        Align(
-                          alignment: Alignment.topLeft,
-                          child: _isLoading
-                              ? Text(
-                                  'Loading',
-                                  style: TextStyle(
-                                    color: AppColors.purpleTheme,
-                                    fontSize: 25,
-                                  ),
-                                )
-                              : Text(
-                                  '+ \$${(finalPrice - initPrice).toStringAsFixed(8)} '
-                                  '(${percentChange.toStringAsFixed(3)}%)',
-                                  style: TextStyle(
-                                    color: Colors.black,
-                                    fontSize: 20,
-                                  ),
-                                ),
-                        ),
+                        if (change != null)
+                          Align(
+                            alignment: Alignment.topLeft,
+                            child: Text(
+                              change,
+                              style: const TextStyle(
+                                color: Colors.black,
+                                fontSize: 20,
+                              ),
+                            ),
+                          ),
                         _isLoading
                             ? Center(
                                 child: CircularProgressIndicator(
